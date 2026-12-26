@@ -48,7 +48,7 @@ def search_web(query, max_results=5):
     ddgs.text(
         query,
         max_results=max_results,
-        backend="auto"
+        backend="google"
     )
 )
 
