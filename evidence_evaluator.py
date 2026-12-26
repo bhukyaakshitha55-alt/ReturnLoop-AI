@@ -1,20 +1,33 @@
 
-
-
 import os
 import time
 from urllib.parse import urlparse
 
+import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 
 load_dotenv()
 
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+# Load Gemini credentials from Streamlit Cloud Secrets
+# or fall back to the local .env file.
 
-MODEL = os.getenv("GEMINI_MODEL")
+try:
+    api_key = st.secrets["GEMINI_API_KEY"]
+    MODEL = st.secrets["GEMINI_MODEL"]
+
+except Exception:
+    api_key = os.getenv("GEMINI_API_KEY")
+    MODEL = os.getenv("GEMINI_MODEL")
+
+
+if not api_key:
+    raise ValueError("GEMINI_API_KEY is not configured.")
+
+if not MODEL:
+    raise ValueError("GEMINI_MODEL is not configured.")
+
+client = genai.Client(api_key=api_key)
 
 
 def evaluate_evidence(question, sources):

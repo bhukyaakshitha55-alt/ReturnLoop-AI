@@ -2,6 +2,7 @@
 import os
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
+import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 
@@ -13,11 +14,27 @@ from evidence_evaluator import evaluate_evidence
 load_dotenv()
 
 
+def get_gemini_client():
+    """Load Gemini credentials from Streamlit Secrets or local .env."""
+
+    try:
+        api_key = st.secrets["GEMINI_API_KEY"]
+        model = st.secrets["GEMINI_MODEL"]
+    except Exception:
+        api_key = os.getenv("GEMINI_API_KEY")
+        model = os.getenv("GEMINI_MODEL")
+
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY is not configured.")
+
+    if not model:
+        raise ValueError("GEMINI_MODEL is not configured.")
+
+    return genai.Client(api_key=api_key), model
+
+
 def normalize_url(url):
-    """
-    Normalize URLs to identify duplicate webpages.
-    Remove fragments and common tracking parameters.
-    """
+    """Normalize URLs to identify duplicate webpages."""
 
     if not url:
         return ""
@@ -56,9 +73,7 @@ def normalize_url(url):
 
 
 def add_unique_sources(new_sources, all_sources, seen_urls):
-    """
-    Add only sources with URLs not already collected.
-    """
+    """Add only sources with URLs not already collected."""
 
     added = 0
     duplicates = 0
@@ -221,11 +236,7 @@ def run_research(question, max_loops=2):
 
 def plan_followup_queries(question, evaluation):
 
-    client = genai.Client(
-        api_key=os.getenv("GEMINI_API_KEY")
-    )
-
-    model = os.getenv("GEMINI_MODEL")
+    client, model = get_gemini_client()
 
     prompt = f"""
 You are the adaptive research planner of ReturnLoop AI.

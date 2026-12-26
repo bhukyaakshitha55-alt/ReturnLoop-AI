@@ -5,11 +5,22 @@ from google import genai
 
 load_dotenv()
 
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+import streamlit as st
 
-MODEL = os.getenv("GEMINI_MODEL")
+try:
+    api_key = st.secrets["GEMINI_API_KEY"]
+    MODEL = st.secrets["GEMINI_MODEL"]
+except Exception:
+    api_key = os.getenv("GEMINI_API_KEY")
+    MODEL = os.getenv("GEMINI_MODEL")
+
+if not api_key:
+    raise ValueError("GEMINI_API_KEY is not configured.")
+
+if not MODEL:
+    raise ValueError("GEMINI_MODEL is not configured.")
+
+client = genai.Client(api_key=api_key)
 
 
 def plan_research(question):
