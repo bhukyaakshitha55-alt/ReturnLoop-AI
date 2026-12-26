@@ -1,6 +1,41 @@
 
 import streamlit as st
 
+# --------------------------------------------------
+# 1. PAGE CONFIGURATION
+# --------------------------------------------------
+
+st.set_page_config(
+    page_title="ReturnLoop AI",
+    page_icon="🔄",
+    layout="wide"
+)
+
+# --------------------------------------------------
+# 2. TEMPORARY GEMINI SECRETS DIAGNOSTIC
+# --------------------------------------------------
+
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+try:
+    api_key_available = bool(st.secrets["GEMINI_API_KEY"])
+except Exception:
+    api_key_available = bool(os.getenv("GEMINI_API_KEY"))
+
+try:
+    model_available = bool(st.secrets["GEMINI_MODEL"])
+except Exception:
+    model_available = bool(os.getenv("GEMINI_MODEL"))
+
+st.write("Gemini API key available:", api_key_available)
+st.write("Gemini model available:", model_available)
+# --------------------------------------------------
+# 3. IMPORT PROJECT MODULES
+# --------------------------------------------------
+
 from citation_validator import validate_citations
 
 from claim_verifier import (
@@ -12,11 +47,9 @@ from claim_verifier import (
 from research_agent import run_research
 
 
-st.set_page_config(
-    page_title="ReturnLoop AI",
-    page_icon="🔄",
-    layout="wide"
-)
+# --------------------------------------------------
+# 4. APPLICATION HEADER
+# --------------------------------------------------
 
 st.title("🔄 ReturnLoop AI")
 
@@ -32,6 +65,11 @@ its research iteratively.
 
 st.divider()
 
+
+# --------------------------------------------------
+# 5. RESEARCH INPUT
+# --------------------------------------------------
+
 st.header("Start Your Research")
 
 research_question = st.text_area(
@@ -44,6 +82,10 @@ research_question = st.text_area(
 )
 
 
+# --------------------------------------------------
+# 6. AUTONOMOUS RESEARCH WORKFLOW
+# --------------------------------------------------
+
 if st.button(
     "🚀 Start Autonomous Research",
     use_container_width=True
@@ -51,7 +93,9 @@ if st.button(
 
     if not research_question.strip():
 
-        st.warning("Please enter a research question first.")
+        st.warning(
+            "Please enter a research question first."
+        )
 
     else:
 
@@ -65,7 +109,13 @@ if st.button(
                     research_question.strip()
                 )
 
-            st.success("Research workflow completed!")
+            st.success(
+                "Research workflow completed!"
+            )
+
+            # ------------------------------------------
+            # RESEARCH METRICS
+            # ------------------------------------------
 
             st.header("Research Results")
 
@@ -89,15 +139,27 @@ if st.button(
                     result["duplicate_sources_skipped"]
                 )
 
-            # Evidence Evaluation
-            st.subheader("Evidence Evaluation Report")
+            # ------------------------------------------
+            # EVIDENCE EVALUATION
+            # ------------------------------------------
 
-            st.markdown(result["evaluation"])
+            st.subheader(
+                "Evidence Evaluation Report"
+            )
 
-            # Citation Validation
+            st.markdown(
+                result["evaluation"]
+            )
+
+            # ------------------------------------------
+            # CITATION VALIDATION
+            # ------------------------------------------
+
             st.divider()
 
-            st.subheader("Citation Validation Report")
+            st.subheader(
+                "Citation Validation Report"
+            )
 
             citation_results = validate_citations(
                 result["evaluation"],
@@ -129,9 +191,20 @@ if st.button(
 
                 col1, col2, col3 = st.columns(3)
 
-                col1.metric("Valid References", valid_count)
-                col2.metric("Invalid References", invalid_count)
-                col3.metric("Warnings", warning_count)
+                col1.metric(
+                    "Valid References",
+                    valid_count
+                )
+
+                col2.metric(
+                    "Invalid References",
+                    invalid_count
+                )
+
+                col3.metric(
+                    "Warnings",
+                    warning_count
+                )
 
                 for citation in citation_results:
 
@@ -152,10 +225,15 @@ if st.button(
 
                         st.warning(message)
 
-            # Claim-Level Semantic Verification
+            # ------------------------------------------
+            # CLAIM-LEVEL SEMANTIC VERIFICATION
+            # ------------------------------------------
+
             st.divider()
 
-            st.subheader("🔍 Claim-Level Semantic Verification")
+            st.subheader(
+                "🔍 Claim-Level Semantic Verification"
+            )
 
             claims = extract_claims(
                 result["evaluation"]
@@ -220,10 +298,16 @@ if st.button(
                         st.write(
                             verification["supporting_source_numbers"]
                         )
-            # Collected Sources
+
+            # ------------------------------------------
+            # COLLECTED SOURCES
+            # ------------------------------------------
+
             st.divider()
 
-            st.subheader("Collected Sources")
+            st.subheader(
+                "Collected Sources"
+            )
 
             for index, source in enumerate(
                 result["sources"],
@@ -250,13 +334,19 @@ if st.button(
 
                     if content:
 
-                        st.write("**Extracted Content:**")
+                        st.write(
+                            "**Extracted Content:**"
+                        )
 
-                        st.write(content[:2000])
+                        st.write(
+                            content[:2000]
+                        )
 
                     else:
 
-                        st.write("**Search Result Snippet:**")
+                        st.write(
+                            "**Search Result Snippet:**"
+                        )
 
                         st.write(
                             snippet or "No content available."
