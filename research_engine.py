@@ -1,10 +1,12 @@
 
-
 from ddgs import DDGS
 import requests
 from urllib.parse import urljoin
 
 from content_extractor import extract_page_content
+
+
+SEARCH_BACKENDS = ["bing", "yahoo"]
 
 
 def resolve_url(search_url):
@@ -33,73 +35,80 @@ def resolve_url(search_url):
             return final_url
 
     except requests.RequestException as error:
-        print("URL resolution error:", error)
+        print("[URL RESOLUTION ERROR]:", repr(error))
 
     return ""
 
 
 def search_web(query, max_results=5):
-    """Search the web and extract actual webpage content."""
+    """Search using multiple backends and extract webpage content."""
 
     sources = []
+    results = []
 
     print(f"\n[SEARCH STARTED] Query: {query}")
 
-    try:
-        with DDGS() as ddgs:
+    # Try Bing first, then Yahoo.
+    for backend in SEARCH_BACKENDS:
+        try:
+            print(f"[SEARCH BACKEND]: {backend}")
 
-            results = list(
-                ddgs.text(
-                    query,
-                    max_results=max_results,
-                    backend="google"
+            with DDGS() as ddgs:
+                results = list(
+                    ddgs.text(
+                        query,
+                        max_results=max_results,
+                        backend=backend
+                    )
                 )
+
+            if results:
+                print(
+                    f"[SEARCH SUCCESS]: {backend} returned "
+                    f"{len(results)} results"
+                )
+                break
+
+        except Exception as error:
+            print(f"[BACKEND ERROR - {backend}]:", repr(error))
+
+    if not results:
+        raise RuntimeError(
+            f"All search backends failed for query: {query}"
+        )
+
+    for result in results:
+
+        original_url = result.get("href", "")
+        resolved_url = resolve_url(original_url)
+
+        if not resolved_url:
+            print("[SKIPPED] Could not resolve URL:", original_url)
+            continue
+
+        print("[EXTRACTING]:", resolved_url)
+
+        try:
+            page = extract_page_content(resolved_url)
+
+            sources.append({
+                "title": result.get("title", "Untitled"),
+                "url": resolved_url,
+                "snippet": result.get("body", ""),
+                "content": page.get("content", ""),
+                "extraction_status": page.get("status", "Unknown"),
+                "query": query
+            })
+
+            print(
+                "[EXTRACTION STATUS]:",
+                page.get("status", "Unknown")
             )
 
-        print("[SEARCH RESULTS RECEIVED]:", len(results))
-
-        for result in results:
-
-            original_url = result.get("href", "")
-
-            print("[ORIGINAL URL]:", original_url)
-
-            resolved_url = resolve_url(original_url)
-
-            if not resolved_url:
-                print("[SKIPPED] Could not resolve URL")
-                continue
-
-            print("[EXTRACTING]:", resolved_url)
-
-            try:
-                page = extract_page_content(resolved_url)
-
-                print(
-                    "[EXTRACTION STATUS]:",
-                    page.get("status", "Unknown")
-                )
-
-                sources.append({
-                    "title": result.get("title", "Untitled"),
-                    "url": resolved_url,
-                    "snippet": result.get("body", ""),
-                    "content": page.get("content", ""),
-                    "extraction_status": page.get("status", "Unknown"),
-                    "query": query
-                })
-
-            except Exception as extraction_error:
-
-                print(
-                    "[EXTRACTION ERROR]:",
-                    extraction_error
-                )
-
-    except Exception as error:
-
-        print("[SEARCH ERROR]:", repr(error))
+        except Exception as extraction_error:
+            print("[EXTRACTION ERROR]:", repr(extraction_error))
 
     print("[TOTAL SOURCES COLLECTED]:", len(sources))
 
     return sources
+
