@@ -16,11 +16,14 @@ load_dotenv()
 import streamlit as st
 
 try:
-    api_key = st.secrets["GEMINI_API_KEY"]
-    MODEL = st.secrets["GEMINI_MODEL"]
+    api_key = st.secrets.get("GEMINI_API_KEY", "")
+    MODEL = st.secrets.get("GEMINI_MODEL", "")
 except Exception:
-    api_key = os.getenv("GEMINI_API_KEY")
-    MODEL = os.getenv("GEMINI_MODEL")
+    api_key = ""
+    MODEL = ""
+
+api_key = api_key or os.getenv("GEMINI_API_KEY")
+MODEL = MODEL or os.getenv("GEMINI_MODEL")
 
 if not api_key:
     raise ValueError("GEMINI_API_KEY is not configured.")
