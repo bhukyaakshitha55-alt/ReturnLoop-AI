@@ -1,9 +1,12 @@
-# ReturnLoop AI
-## The Autonomous, Adaptive, Evidence-Driven Multi-Source Research and Intelligence Agent
+# 🔄 ReturnLoop AI
+
+## The Adaptive, Evidence-Driven Autonomous Research Agent
 
 **Research. Discover. Verify. Improve. Repeat.**
 
-ReturnLoop AI is an AI-powered autonomous research agent designed to make web research more systematic and evidence-driven. It searches multiple sources, extracts available information, evaluates evidence quality, identifies research gaps, and performs additional searches to improve its findings.
+ReturnLoop AI is an AI-powered autonomous research agent designed to make web research more systematic and evidence-driven.
+
+It searches multiple sources, extracts available information, evaluates evidence quality, identifies research gaps, and performs additional searches to improve its findings.
 
 Unlike a basic search interface, ReturnLoop AI follows an iterative research workflow: it plans, searches, evaluates, identifies gaps, and searches again.
 
@@ -12,6 +15,7 @@ Unlike a basic search interface, ReturnLoop AI follows an iterative research wor
 ## Problem Statement
 
 Traditional web research often requires users to manually:
+
 - Search across multiple websites.
 - Read and compare different sources.
 - Identify reliable evidence.
@@ -25,6 +29,7 @@ This process can be time-consuming and difficult to organize.
 ReturnLoop AI automates key stages of the research process through an adaptive, multi-step AI agent.
 
 The system:
+
 1. Understands the user's research question.
 2. Generates targeted search queries.
 3. Collects information from multiple web sources.
@@ -38,13 +43,13 @@ The system:
 ## Key Features
 
 - **Intelligent Research Planning:** Generates targeted search queries based on the research question.
-- **Multi-Source Web Search:** Collects information from multiple online sources.
+- **Multi-Source Web Search:** Collects information from multiple online sources using Tavily.
 - **Content Extraction:** Extracts readable content from supported webpages and text-based PDFs.
 - **Evidence Evaluation:** Evaluates evidence quality, coverage, and limitations.
 - **Adaptive Research Loop:** Identifies gaps and generates follow-up searches.
 - **URL Deduplication:** Avoids repeatedly adding the same source.
-- **Citation Validation:** Checks whether cited source references exist and whether extracted content is available.
-- **Claim-Evidence Verification:** Uses an AI-based verification stage to assess whether collected evidence supports individual claims.
+- **Citation Validation:** Checks source references and content availability.
+- **Claim-Evidence Verification:** Uses AI-based verification to assess whether collected evidence supports individual claims.
 - **Interactive Interface:** Provides a Streamlit interface for submitting research questions and viewing results.
 
 ## How It Works
@@ -59,7 +64,7 @@ The system:
           SEARCH QUERY GENERATION
                     |
                     v
-             WEB SEARCH
+               TAVILY SEARCH
                     |
                     v
           CONTENT EXTRACTION
@@ -77,13 +82,13 @@ The system:
           GENERATE FOLLOW-UP QUERIES
                     |
                     v
-             RETURN SEARCH
+             ITERATIVE SEARCH
                     |
                     v
           CLAIM & CITATION CHECKS
                     |
                     v
-             FINAL REPORT
+              FINAL REPORT
 ```
 
 ## Technology Stack
@@ -93,11 +98,11 @@ The system:
 | Python | Core development |
 | Streamlit | Interactive web application |
 | Google Gemini API | AI-powered planning, evaluation and verification |
-| DuckDuckGo Search (`ddgs`) | Web search |
+| Tavily API | Multi-source web search |
 | Requests | HTTP requests |
 | Trafilatura | Webpage content extraction |
 | PyMuPDF | PDF text extraction |
-| BeautifulSoup | HTML processing dependency |
+| BeautifulSoup | HTML processing |
 | python-dotenv | Environment variable management |
 
 ## Project Structure
@@ -123,14 +128,14 @@ ReturnLoop-AI/
 
 ## Getting Started
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/bhukyaakshitha55-alt/ReturnLoop-AI.git
 cd ReturnLoop-AI
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
@@ -142,24 +147,29 @@ Activate it on Windows:
 .venv\Scripts\activate
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure your Gemini API key
+### 4. Configure API Keys
 
-Create a `.env` file in the project root directory:
+Create a `.env` file in the project root directory.
+
+Add the following configuration:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=gemini-3.5-flash-lite
+TAVILY_API_KEY=your_tavily_api_key
 ```
 
-Replace the placeholder with your own API key. Never publish your API key or commit your `.env` file.
+Replace the placeholders with your own API credentials.
 
-### 5. Run the application
+**Important:** Never publish your API keys or commit your `.env` file to GitHub.
+
+### 5. Run the Application
 
 ```bash
 streamlit run app.py
@@ -170,11 +180,11 @@ The application will open in your browser.
 ## Example Research Question
 
 ```text
-Analyze the impact of Artificial Intelligence
-on employment opportunities in India by 2030.
+How will artificial intelligence impact employment
+opportunities in India by 2030?
 ```
 
-ReturnLoop AI will plan the research, search for relevant sources, evaluate collected evidence, identify gaps, and conduct follow-up searches.
+ReturnLoop AI plans the research, searches for relevant sources, evaluates collected evidence, identifies gaps, and conducts follow-up searches.
 
 ## Testing
 
@@ -203,6 +213,7 @@ Replace the filename with the test you want to execute.
 - Image-only PDFs are not processed using OCR.
 - AI-generated evaluations and claim-verification results can contain errors.
 - Citation validation checks reference availability; it does not independently establish factual correctness.
+- Claim verification assesses whether available evidence supports a claim; it does not independently prove that the claim is true.
 - Search results and AI model availability may vary.
 - Human review is recommended before relying on research findings for important decisions.
 
@@ -214,7 +225,7 @@ Replace the filename with the test you want to execute.
 - Better contradiction detection.
 - Research history and report export.
 - More robust handling of inaccessible documents.
-- Deployment and scalability improvements.
+- Scalability and performance improvements.
 
 ## Hackathon Project
 
@@ -224,6 +235,9 @@ Replace the filename with the test you want to execute.
 
 **GitHub Repository:**  
 https://github.com/bhukyaakshitha55-alt/ReturnLoop-AI
+
+**Live Application:**  
+https://returnloop-ai-ztrbpxqqdgubv9acg7pzft.streamlit.app/
 
 ---
 
