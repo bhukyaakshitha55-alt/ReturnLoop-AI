@@ -6,7 +6,7 @@ from urllib.parse import urljoin
 from content_extractor import extract_page_content
 
 
-SEARCH_BACKENDS = ["bing", "yahoo"]
+SEARCH_BACKENDS = ["bing", "yahoo", "auto"]
 
 
 def resolve_url(search_url):
@@ -45,15 +45,16 @@ def search_web(query, max_results=5):
 
     sources = []
     results = []
+    backend_errors = []
 
     print(f"\n[SEARCH STARTED] Query: {query}")
 
-    # Try Bing first, then Yahoo.
+    # Try Bing, Yahoo, then Auto.
     for backend in SEARCH_BACKENDS:
         try:
             print(f"[SEARCH BACKEND]: {backend}")
 
-            with DDGS() as ddgs:
+            with DDGS(timeout=15) as ddgs:
                 results = list(
                     ddgs.text(
                         query,
@@ -64,19 +65,29 @@ def search_web(query, max_results=5):
 
             if results:
                 print(
-                    f"[SEARCH SUCCESS]: {backend} returned "
-                    f"{len(results)} results"
+                    f"[SEARCH SUCCESS]: {backend} "
+                    f"returned {len(results)} results"
                 )
                 break
 
-        except Exception as error:
-            print(f"[BACKEND ERROR - {backend}]:", repr(error))
+            print(f"[NO RESULTS]: {backend}")
 
+        except Exception as error:
+            error_detail = (
+                f"{backend}: {type(error).__name__}: {error}"
+            )
+
+            backend_errors.append(error_detail)
+            print("[BACKEND ERROR]:", error_detail)
+
+    # Stop only if every backend failed to return results.
     if not results:
         raise RuntimeError(
-            f"All search backends failed for query: {query}"
+            "All search backends failed. Details: "
+            + " | ".join(backend_errors)
         )
 
+    # Extract webpage content.
     for result in results:
 
         original_url = result.get("href", "")
@@ -96,7 +107,9 @@ def search_web(query, max_results=5):
                 "url": resolved_url,
                 "snippet": result.get("body", ""),
                 "content": page.get("content", ""),
-                "extraction_status": page.get("status", "Unknown"),
+                "extraction_status": page.get(
+                    "status", "Unknown"
+                ),
                 "query": query
             })
 
@@ -106,9 +119,11 @@ def search_web(query, max_results=5):
             )
 
         except Exception as extraction_error:
-            print("[EXTRACTION ERROR]:", repr(extraction_error))
+            print(
+                "[EXTRACTION ERROR]:",
+                repr(extraction_error)
+            )
 
     print("[TOTAL SOURCES COLLECTED]:", len(sources))
 
     return sources
-
